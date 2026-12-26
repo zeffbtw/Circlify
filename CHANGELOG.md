@@ -1,6 +1,24 @@
 # Changelog
 
 
+## [2.1.1] - 2026-12-26
+
+### 🐛 Fixes
+
+- **Web**: Fixed a `RangeError` when creating a `CirclifyItem` without an `id` in web apps compiled to JavaScript.
+- **Removing items**: Fixed a `RangeError` and misplaced or duplicated segments when an item was removed while a previous removal was still animating.
+- **Re-adding items**: Fixed a segment that stayed duplicated when an item was added back before its removal animation finished.
+- **Segment taps**: During animations, `onSegmentTap` now matches the drawn segments, reports the index in the current `items` list, and ignores segments that are being removed.
+- **Older Flutter versions**: Version 2.1.0 declared support for Flutter 3.10 but could not be installed or compiled on versions below 3.24. This is now fixed.
+
+### 🛠 Improvements
+
+- **Lower requirements**: The minimum supported versions are now Flutter 3.0 and Dart 2.17.
+- **Flutter 3.50 support**: The package no longer imports `package:flutter/material.dart`, which is deprecated in recent Flutter versions. The default segment color is unchanged.
+- **Documentation**: Corrected the usage example and the `segmentWidth` description in the README.
+
+---
+
 ## [2.1.0] - 2026-02-07
 
 ### ✨ New Features

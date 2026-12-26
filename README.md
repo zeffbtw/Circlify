@@ -38,7 +38,7 @@ Here’s a quick example to get started:
 class App extends StatelessWidget {
   const App({super.key});
 
-  final List<CirclifyItem> items = [
+  static final List<CirclifyItem> items = [
     CirclifyItem(id: '1', color: Colors.red, value: 100),
     CirclifyItem(id: '2', color: Colors.green, value: 100),
     CirclifyItem(id: '3', color: Colors.blue, value: 100),
@@ -227,7 +227,7 @@ class CustomChartApp extends StatelessWidget {
 | `items`              | `List<CirclifyItem>` | List of data points for the chart                                   | Required              |
 | `borderRadius`       | `BorderRadius` | Border radius for chart segments                                    | `BorderRadius.all(Radius.circular(10))`   |
 | `segmentSpacing`     | `double`       | Spacing between segments (must be ≥ 0 and < circle free space)      | `5.0`                 |
-| `segmentWidth`       | `double`       | Width of chart segments (must be > 0 and < `borderRadius`)          | `10.0`                |
+| `segmentWidth`       | `double`       | Width of chart segments (must be ≥ 1 and < half of the chart width) | `40.0`                |
 | `segmentDefaultColor`| `Color`        | Default color for empty chart segments                              | `Color(0xFF9E9E9E)`   |
 | `animationDuration`  | `Duration`     | Duration of the animation                                           | `Duration(milliseconds: 150)` |
 | `animationCurve`     | `Curve`        | Animation curve                                                     | `Curves.easeIn`    |
