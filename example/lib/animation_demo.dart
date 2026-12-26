@@ -1,5 +1,5 @@
 import 'package:circlify/circlify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AnimationDemo extends StatefulWidget {
   const AnimationDemo({super.key});
@@ -23,11 +23,7 @@ class _AnimationDemoState extends State<AnimationDemo> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 300,
-              height: 300,
-              child: Circlify(items: items),
-            ),
+            SizedBox(width: 300, height: 300, child: Circlify(items: items)),
             const SizedBox(height: 40),
             TextButton(
               child: const Text('Add item'),
@@ -56,9 +52,7 @@ class _AnimationDemoState extends State<AnimationDemo> {
                 setState(() {
                   if (items.isNotEmpty) {
                     final lastIndex = items.length - 1;
-                    items[lastIndex] = items[lastIndex].copyWith(
-                      value: items[lastIndex].value * 2,
-                    );
+                    items[lastIndex] = items[lastIndex].copyWith(value: items[lastIndex].value * 2);
                   }
                 });
               },
@@ -69,9 +63,7 @@ class _AnimationDemoState extends State<AnimationDemo> {
                 setState(() {
                   if (items.isNotEmpty) {
                     final lastIndex = items.length - 1;
-                    items[lastIndex] = items[lastIndex].copyWith(
-                      value: items[lastIndex].value / 2,
-                    );
+                    items[lastIndex] = items[lastIndex].copyWith(value: items[lastIndex].value / 2);
                   }
                 });
               },

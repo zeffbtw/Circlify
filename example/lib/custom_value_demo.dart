@@ -1,5 +1,5 @@
 import 'package:circlify/circlify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomValuesDemo extends StatefulWidget {
   const CustomValuesDemo({super.key});
@@ -34,29 +34,11 @@ class _CustomValuesDemoState extends State<CustomValuesDemo> {
                   ),
                 );
               },
-              labelStyle: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-              ),
+              labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
               items: [
-                CustomCircleChartItem(
-                  id: '0',
-                  color: Colors.red,
-                  value: value,
-                  name: 'Name',
-                ),
-                CirclifyItem(
-                  id: '1',
-                  color: Colors.green,
-                  value: 100,
-                  label: 'Hello',
-                ),
-                CirclifyItem(
-                  id: '2',
-                  color: Colors.green,
-                  value: 100,
-                  label: 'Circlify',
-                ),
+                CustomCircleChartItem(id: '0', color: Colors.red, value: value, name: 'Name'),
+                CirclifyItem(id: '1', color: Colors.green, value: 100, label: 'Hello'),
+                CirclifyItem(id: '2', color: Colors.green, value: 100, label: 'Circlify'),
               ],
               segmentSpacing: spacing,
               segmentWidth: segmentWidth,

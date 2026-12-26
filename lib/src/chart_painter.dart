@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'circlify_item.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'math_utils.dart';

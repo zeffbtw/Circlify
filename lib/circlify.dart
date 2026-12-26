@@ -19,7 +19,7 @@ library circlify;
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'src/circlify_item.dart';
 import 'src/segment_tap_details.dart';
@@ -65,7 +65,7 @@ class Circlify extends StatefulWidget {
     this.segmentWidth = 40,
     this.borderRadius = const BorderRadius.all(Radius.circular(10)),
     this.segmentSpacing = 5,
-    this.segmentDefaultColor = Colors.grey,
+    this.segmentDefaultColor = const Color(0xFF9E9E9E),
     this.animationDuration = const Duration(milliseconds: 150),
     this.animationCurve = Curves.easeIn,
     this.labelStyle,
@@ -209,7 +209,7 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
       end: 0.01,
     ).chain(CurveTween(curve: widget.animationCurve)).animate(controller)
       ..addStatusListener((status) {
-        if (status.isCompleted) {
+        if (status == AnimationStatus.completed) {
           _animations.remove(itemId);
           _animationTypes.remove(itemId);
           _removingItems.remove(index);

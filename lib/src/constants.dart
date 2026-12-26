@@ -1,5 +1,4 @@
-/// Internal constants for Circlify chart calculations.
-library;
+// Internal constants for Circlify chart calculations.
 
 import 'package:meta/meta.dart';
 

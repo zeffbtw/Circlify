@@ -228,7 +228,7 @@ class CustomChartApp extends StatelessWidget {
 | `borderRadius`       | `BorderRadius` | Border radius for chart segments                                    | `BorderRadius.all(Radius.circular(10))`   |
 | `segmentSpacing`     | `double`       | Spacing between segments (must be ≥ 0 and < circle free space)      | `5.0`                 |
 | `segmentWidth`       | `double`       | Width of chart segments (must be > 0 and < `borderRadius`)          | `10.0`                |
-| `segmentDefaultColor`| `Color`        | Default color for empty chart segments                              | `Colors.grey`         |
+| `segmentDefaultColor`| `Color`        | Default color for empty chart segments                              | `Color(0xFF9E9E9E)`   |
 | `animationDuration`  | `Duration`     | Duration of the animation                                           | `Duration(milliseconds: 150)` |
 | `animationCurve`     | `Curve`        | Animation curve                                                     | `Curves.easeIn`    |
 | `labelStyle`         | `TextStyle`    | TextStyle of label on CirclifyItem                                  | Optional           |

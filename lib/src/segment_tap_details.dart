@@ -1,5 +1,5 @@
 import 'circlify_item.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Contains information about a tapped segment.
 class SegmentTapDetails {
