@@ -73,7 +73,7 @@ class _CustomValuesDemoState extends State<CustomValuesDemo> {
           Text('Segment width $segmentWidth'),
           Slider(
             min: 1,
-            max: 140,
+            max: 120,
             value: segmentWidth,
             onChanged: (value) => setState(() => segmentWidth = value),
           ),

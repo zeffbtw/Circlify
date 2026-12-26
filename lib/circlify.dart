@@ -81,7 +81,7 @@ class Circlify extends StatefulWidget {
   /// Segments spacing, must be more than or equal 0 and less than circle free space amount
   final double segmentSpacing;
 
-  /// Segments width, must be more than 0 and less than [borderRadius]
+  /// Segments width, must be at least 1 and less than half of the chart width
   final double segmentWidth;
 
   /// Segment color for empty chart
@@ -113,8 +113,9 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
   final Map<String, Animation<double>> _animations = {};
   final Map<String, AnimationController> _controllers = {};
   final Map<String, AnimationType> _animationTypes = {};
-  final Map<int, CirclifyItem> _removingItems = {};
-  final List<int> _removingItemsIndexes = [];
+
+  /// Items that are no longer in the list but are still animating out, in removal order.
+  final List<_RemovingItem> _removingItems = [];
 
   @override
   void initState() {
@@ -150,8 +151,8 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
   void _listIsChanged(List<CirclifyItem> oldItems, List<CirclifyItem> newItems) {
     bool isAnimated = false;
 
-    // Remove item check
-    for (int i = 0; i < oldItems.length; i++) {
+    // Remove item check, from the end so that the indexes of the remaining items stay valid
+    for (int i = oldItems.length - 1; i >= 0; i--) {
       final fIndex = newItems.indexWhere((item) => item.id == oldItems[i].id);
       if (fIndex == -1) {
         _removeAnimation(oldItems, newItems, i);
@@ -201,8 +202,7 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
       if (mounted) setState(() {});
     });
 
-    _removingItemsIndexes.add(index);
-    _removingItems[index] = oldItems[index];
+    _removingItems.add(_RemovingItem(index, oldItems[index]));
     _animationTypes[itemId] = AnimationType.remove;
     _animations[itemId] = Tween<double>(
       begin: 1,
@@ -212,8 +212,7 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
         if (status == AnimationStatus.completed) {
           _animations.remove(itemId);
           _animationTypes.remove(itemId);
-          _removingItems.remove(index);
-          _removingItemsIndexes.remove(index);
+          _removingItems.removeWhere((removing) => removing.item.id == itemId);
           _controllers.remove(itemId)?.dispose();
         }
       });
@@ -226,6 +225,8 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
   void _addAnimation(List<CirclifyItem> oldItems, List<CirclifyItem> newItems, int index) {
     final itemId = newItems[index].id;
 
+    // The item may be added back while its removal is still animating
+    _removingItems.removeWhere((removing) => removing.item.id == itemId);
     _controllers[itemId]?.dispose();
 
     final controller = AnimationController(
@@ -295,15 +296,16 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
   List<CirclifyItem> get _formattedItems {
     final List<CirclifyItem> formattedItems = List.from(_currentItems);
 
-    for (int i = 0; i < _removingItemsIndexes.length; i++) {
-      if (_removingItems[_removingItemsIndexes[i]] != null) {
-        formattedItems.insert(_removingItemsIndexes[i], _removingItems[_removingItemsIndexes[i]]!);
-      }
+    // Each index refers to the list as it was before that removal, so restore the latest one first
+    for (final removing in _removingItems.reversed) {
+      formattedItems.insert(min(removing.index, formattedItems.length), removing.item);
     }
     return formattedItems;
   }
 
   /// Hit tests the given position to find the tapped segment.
+  ///
+  /// Segments that are animating out are not tappable.
   SegmentTapDetails? _hitTest(Offset position, Size size) {
     final items = _formattedItems;
     if (items.isEmpty) return null;
@@ -324,11 +326,7 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
 
     // Single item covers the full circle
     if (items.length == 1) {
-      return SegmentTapDetails(
-        item: items[0],
-        index: 0,
-        localPosition: position,
-      );
+      return _tapDetails(items[0], position);
     }
 
     // Calculate angle in degrees (0-360)
@@ -343,7 +341,7 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
 
     // Get adjusted percentages using shared calculator
     List<double> adjustedPercentages = SegmentCalculator.calculateAdjustedPercentages(
-      items: items,
+      items: SegmentCalculator.applyAnimations(items, _animations),
       segmentPadding: segmentPadding,
       animations: _animations,
       animationTypes: _animationTypes,
@@ -360,17 +358,24 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
       if (normalizedTapAngle < 0) normalizedTapAngle += 360;
 
       if (normalizedTapAngle >= startAngle && normalizedTapAngle < endAngle) {
-        return SegmentTapDetails(
-          item: items[i],
-          index: i,
-          localPosition: position,
-        );
+        return _tapDetails(items[i], position);
       }
 
       startAngle = endAngle + segmentPadding;
     }
 
     return null;
+  }
+
+  SegmentTapDetails? _tapDetails(CirclifyItem item, Offset position) {
+    final index = _currentItems.indexWhere((current) => current.id == item.id);
+    if (index == -1) return null;
+
+    return SegmentTapDetails(
+      item: item,
+      index: index,
+      localPosition: position,
+    );
   }
 
   @override
@@ -425,4 +430,11 @@ class _CirclifyState extends State<Circlify> with TickerProviderStateMixin {
       },
     );
   }
+}
+
+class _RemovingItem {
+  const _RemovingItem(this.index, this.item);
+
+  final int index;
+  final CirclifyItem item;
 }

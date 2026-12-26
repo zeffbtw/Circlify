@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:circlify/circlify.dart';
+import 'package:circlify/src/chart_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -224,6 +227,136 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(Circlify), findsOneWidget);
+    });
+
+  });
+
+  group('Circlify item changes during animation', () {
+    const halfway = Duration(milliseconds: 75);
+    SegmentTapDetails? tapped;
+
+    setUp(() => tapped = null);
+
+    Future<void> pumpItems(WidgetTester tester, List<String> ids) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              height: 200,
+              child: Circlify(
+                items: [
+                  for (final id in ids) CirclifyItem(id: id, color: Colors.red, value: 50),
+                ],
+                onSegmentTap: (details) => tapped = details,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    List<String> drawnIds(WidgetTester tester) {
+      return tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((widget) => widget.painter)
+          .whereType<CircleChartPainter>()
+          .single
+          .items
+          .map((item) => item.id)
+          .toList();
+    }
+
+    /// Taps the ring [degrees] clockwise from the start of the first segment (the left side).
+    Future<void> tapRing(WidgetTester tester, double degrees) {
+      final radians = (degrees + 180) * pi / 180;
+      final offset = Offset(cos(radians), sin(radians)) * 80;
+      return tester.tapAt(tester.getCenter(find.byType(Circlify)) + offset);
+    }
+
+    testWidgets('keeps order when removals overlap', (tester) async {
+      await pumpItems(tester, ['a', 'b']);
+      await pumpItems(tester, ['a']);
+      await tester.pump(halfway);
+      await pumpItems(tester, []);
+      expect(tester.takeException(), isNull);
+      expect(drawnIds(tester), ['a', 'b']);
+
+      await tester.pumpAndSettle();
+      expect(drawnIds(tester), isEmpty);
+    });
+
+    testWidgets('keeps order when removing twice at the same index', (tester) async {
+      await pumpItems(tester, ['a', 'b', 'c', 'd']);
+      await pumpItems(tester, ['b', 'c', 'd']);
+      await tester.pump(halfway);
+      await pumpItems(tester, ['c', 'd']);
+      expect(drawnIds(tester), ['a', 'b', 'c', 'd']);
+
+      // The first removal is complete, the second one is still animating
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      expect(drawnIds(tester), ['b', 'c', 'd']);
+
+      await tester.pumpAndSettle();
+      expect(drawnIds(tester), ['c', 'd']);
+    });
+
+    testWidgets('keeps order when removing several items at once', (tester) async {
+      await pumpItems(tester, ['a', 'b', 'c', 'd', 'e']);
+      await pumpItems(tester, ['b', 'e']);
+      expect(drawnIds(tester), ['a', 'b', 'c', 'd', 'e']);
+
+      await tester.pumpAndSettle();
+      expect(drawnIds(tester), ['b', 'e']);
+    });
+
+    testWidgets('does not duplicate an item added back during its removal', (tester) async {
+      await pumpItems(tester, ['a', 'b', 'c']);
+      await pumpItems(tester, ['a', 'b']);
+      await tester.pump(halfway);
+      await pumpItems(tester, ['a', 'b', 'c']);
+      expect(drawnIds(tester), ['a', 'b', 'c']);
+
+      await tester.pumpAndSettle();
+      expect(drawnIds(tester), ['a', 'b', 'c']);
+    });
+
+    testWidgets('reports taps by index in the current list', (tester) async {
+      await pumpItems(tester, ['a', 'b']);
+      await tapRing(tester, 90);
+      expect(tapped?.item.id, 'a');
+      expect(tapped?.index, 0);
+
+      await pumpItems(tester, ['b']);
+      await tester.pump(halfway);
+      await tapRing(tester, 270);
+      expect(tapped?.item.id, 'b');
+      expect(tapped?.index, 0);
+    });
+
+    testWidgets('ignores taps on segments that are animating out', (tester) async {
+      await pumpItems(tester, ['a', 'b']);
+      await pumpItems(tester, ['b']);
+      await tester.pump(halfway);
+      await tapRing(tester, 10);
+      expect(tapped, isNull);
+
+      await tester.pumpAndSettle();
+      await pumpItems(tester, []);
+      await tester.pump(halfway);
+      await tapRing(tester, 10);
+      expect(tapped, isNull);
+    });
+
+    testWidgets('taps match the animated segment sizes', (tester) async {
+      await pumpItems(tester, ['a', 'b']);
+      await pumpItems(tester, ['b']);
+      await tester.pump(const Duration(milliseconds: 130));
+
+      // `a` has shrunk, so this point now belongs to `b`
+      await tapRing(tester, 120);
+      expect(tapped?.item.id, 'b');
     });
   });
 }

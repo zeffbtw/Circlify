@@ -33,6 +33,19 @@ class SegmentCalculator {
     return maxTotalGapLength / itemCount;
   }
 
+  /// Returns copies of [items] with values scaled by their current animation values.
+  static List<CirclifyItem> applyAnimations(
+    List<CirclifyItem> items,
+    Map<String, Animation<double>> animations,
+  ) {
+    return List.generate(items.length, (index) {
+      final item = items[index];
+      return item.copyWith(
+        value: item.value * (animations[item.id]?.value ?? 1).abs(),
+      );
+    });
+  }
+
   /// Calculates adjusted percentages for segments, applying minimum size constraints.
   ///
   /// [items] - List of chart items

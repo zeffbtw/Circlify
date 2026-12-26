@@ -82,6 +82,7 @@ class CirclifyItem {
 String get _generateSimpleUuid {
   final random = Random();
   final timestamp = DateTime.now().millisecondsSinceEpoch;
-  final randomValue = random.nextInt(1 << 32);
+  // Not `1 << 32`: on the web bitwise operations are 32-bit, so it evaluates to 0.
+  final randomValue = random.nextInt(0x100000000);
   return '${timestamp.toRadixString(16)}-${randomValue.toRadixString(16)}';
 }

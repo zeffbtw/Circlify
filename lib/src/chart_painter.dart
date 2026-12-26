@@ -19,12 +19,7 @@ class CircleChartPainter extends CustomPainter {
     required this.animations,
     required this.animationTypes,
     this.labelStyle,
-  }) : items = List.generate(currentItems.length, (index) {
-          final item = currentItems[index];
-          return item.copyWith(
-            value: item.value * (animations[item.id]?.value ?? 1).abs(),
-          );
-        });
+  }) : items = SegmentCalculator.applyAnimations(currentItems, animations);
 
   final List<CirclifyItem> items;
   final double segmentWidth;

@@ -41,7 +41,7 @@ class _AnimationDemoState extends State<AnimationDemo> {
               onPressed: () {
                 setState(() {
                   if (items.isNotEmpty) {
-                    items.removeAt((items.length / 2).round());
+                    items.removeAt(items.length ~/ 2);
                   }
                 });
               },

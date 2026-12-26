@@ -30,8 +30,8 @@ jobs:
               if (found) exit
               if (index($0, "[" ver "]")) found=1
             }
-            found && !/^## \[/ { print }
             found && /^---$/ { exit }
+            found && !/^## \[/ { print }
           ' CHANGELOG.md)
 
           # Handle multiline output
